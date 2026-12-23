@@ -9,29 +9,33 @@ import strategies.slotStrategy.SlotStrategy;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class ParkingLot {
 
-    private Map<VehicleType, List<ParkingSlot>> slotMap;
+    private List<ParkingFloor> floors;
     private Map<VehicleType, SlotStrategy> slotStrategyMap;
     private Map<VehicleType, RateStrategy> rateStrategyMap;
 
-    public ParkingLot(Map<VehicleType, List<ParkingSlot>> slotMap,
-                      Map<VehicleType, SlotStrategy> slotStrategyMap,
-                      Map<VehicleType, RateStrategy> rateStrategyMap) {
-        this.slotMap = slotMap;
-        this.slotStrategyMap = slotStrategyMap;
-        this.rateStrategyMap = rateStrategyMap;
+    private ParkingLot(ParkingLotBuilder builder) {
+        this.floors = builder.floors;
+
+        this.slotStrategyMap = new EnumMap<>(VehicleType.class);
+        this.slotStrategyMap.putAll(builder.slotStrategyMap);
+
+        this.rateStrategyMap = new EnumMap<>(VehicleType.class);
+        this.rateStrategyMap.putAll(builder.rateStrategyMap);
     }
 
-    // can have setter to update strategies per vehicle type
-
     private List<ParkingSlot> getAvailableSlots(VehicleType vehicleType) {
-        List<ParkingSlot> slots = slotMap.get(vehicleType);
-        return slots.stream().filter(ParkingSlot::isAvailable).toList();
+        List<ParkingSlot> slots = new ArrayList<>();
+        for(ParkingFloor floor: floors) {
+            List<ParkingSlot> floorSlots = floor.getAvailableSlots(vehicleType);
+            if(!floorSlots.isEmpty()) {
+                slots.addAll(floorSlots);
+            }
+        }
+        return slots;
     }
 
     public boolean isSlotAvailable(Vehicle vehicle) {
@@ -69,5 +73,36 @@ public class ParkingLot {
         }
 
         return payment;
+    }
+
+    public static class ParkingLotBuilder {
+
+        private List<ParkingFloor> floors = new ArrayList<>();
+        private Map<VehicleType, SlotStrategy> slotStrategyMap = new EnumMap<>(VehicleType.class);
+        private Map<VehicleType, RateStrategy> rateStrategyMap = new EnumMap<>(VehicleType.class);
+
+        public ParkingLotBuilder slotStrategyMap(Map<VehicleType, SlotStrategy> slotStrategyMap) {
+            this.slotStrategyMap = slotStrategyMap;
+            return this;
+        }
+
+        public ParkingLotBuilder rateStrategyMap(Map<VehicleType, RateStrategy> rateStrategyMap) {
+            this.rateStrategyMap = rateStrategyMap;
+            return this;
+        }
+
+        public ParkingLotBuilder createFloor(int floorNbr, Map<VehicleType, List<String>> slotCountMap) {
+
+            ParkingFloor newFloor = new ParkingFloor.ParkingFloorBuilder()
+                    .floorNbr(floorNbr)
+                    .addSlots(slotCountMap)
+                    .build();
+            this.floors.add(newFloor);
+            return this;
+        }
+
+        public ParkingLot build() {
+            return new ParkingLot(this);
+        }
     }
 }

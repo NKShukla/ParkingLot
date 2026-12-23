@@ -8,12 +8,12 @@ import enums.VehicleType;
 
 public class SlotFactory {
 
-    static public ParkingSlot createSlot(VehicleType vehicleType, String row, String pillar) {
+    static public ParkingSlot createSlot(VehicleType vehicleType, int floorNbr, String row, int pillar) {
 
         return switch (vehicleType) {
-            case BIKE -> new BikeParkingSlot(row, pillar);
-            case CAR -> new CarParkingSlot(row, pillar);
-            case TRUCK -> new TruckParkingSlot(row,pillar);
+            case BIKE -> new BikeParkingSlot(floorNbr, row, pillar);
+            case CAR -> new CarParkingSlot(floorNbr, row, pillar);
+            case TRUCK -> new TruckParkingSlot(floorNbr, row,pillar);
         };
     }
 }

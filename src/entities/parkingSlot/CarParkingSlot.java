@@ -2,7 +2,7 @@ package entities.parkingSlot;
 
 public class CarParkingSlot extends ParkingSlot{
 
-    public CarParkingSlot(String row, String pillar) {
-        super(row, pillar);
+    public CarParkingSlot(int floorNbr, String row, int pillar) {
+        super(floorNbr, row, pillar);
     }
 }

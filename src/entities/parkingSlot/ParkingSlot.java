@@ -4,12 +4,14 @@ import entities.vehicle.Vehicle;
 
 public abstract class ParkingSlot {
 
+    private final int floorNbr;
     private final String row;
-    private final String pillar;
+    private final int pillar;
     private Vehicle vehicle;
     // can define zone also in case exit/entry preference needs to be given while selection
 
-    public ParkingSlot(String row, String pillar) {
+    public ParkingSlot(int floorNbr, String row, int pillar) {
+        this.floorNbr = floorNbr;
         this.row = row;
         this.pillar = pillar;
     }
@@ -18,8 +20,12 @@ public abstract class ParkingSlot {
         return row;
     }
 
-    public String getPillar() {
+    public int getPillar() {
         return pillar;
+    }
+
+    public int getFloorNbr() {
+        return floorNbr;
     }
 
     public Vehicle getVehicle() {
@@ -38,5 +44,10 @@ public abstract class ParkingSlot {
 
     public void freeSlot() {
         this.vehicle = null;
+    }
+
+    @Override
+    public String toString() {
+        return "[Floor:" + floorNbr + "; " + row + pillar + "]";
     }
 }
