@@ -10,15 +10,10 @@ public class SlotFactory {
 
     static public ParkingSlot createSlot(VehicleType vehicleType, String row, String pillar) {
 
-        ParkingSlot slot;
-
-        switch (vehicleType) {
-            case BIKE -> slot = new BikeParkingSlot(row, pillar);
-            case CAR -> slot = new CarParkingSlot(row, pillar);
-            case TRUCK -> slot = new TruckParkingSlot(row,pillar);
-            default -> throw new IllegalArgumentException("Vehicle Type Not Supported");
-        }
-
-        return slot;
+        return switch (vehicleType) {
+            case BIKE -> new BikeParkingSlot(row, pillar);
+            case CAR -> new CarParkingSlot(row, pillar);
+            case TRUCK -> new TruckParkingSlot(row,pillar);
+        };
     }
 }

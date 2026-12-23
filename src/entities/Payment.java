@@ -1,19 +1,20 @@
 package entities;
 
+import entities.paymentMethod.PaymentMethod;
 import enums.PaymentMode;
 
 import java.sql.Timestamp;
 
 public class Payment {
 
-    private final Timestamp paymentTime;
-    private final PaymentMode paymentMode;
+    private final Timestamp paymentTime;;
     private final double paymentAmount;
+    private final PaymentMethod paymentMethod;
 
-    public Payment(Timestamp paymentTime, PaymentMode paymentMode, Double paymentAmount) {
+    public Payment(PaymentMethod paymentMethod, Timestamp paymentTime, Double paymentAmount) {
         this.paymentTime = paymentTime;
-        this.paymentMode = paymentMode;
         this.paymentAmount = paymentAmount;
+        this.paymentMethod = paymentMethod;
     }
 
     public Timestamp getPaymentTime() {
@@ -21,10 +22,18 @@ public class Payment {
     }
 
     public PaymentMode getPaymentMode() {
-        return paymentMode;
+        return paymentMethod.getPaymentMode();
     }
 
     public double getPaymentAmount() {
         return paymentAmount;
+    }
+
+    public PaymentMethod getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    public void pay() {
+        this.paymentMethod.pay(paymentAmount);
     }
 }

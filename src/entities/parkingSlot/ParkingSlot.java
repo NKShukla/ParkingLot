@@ -7,6 +7,7 @@ public abstract class ParkingSlot {
     private final String row;
     private final String pillar;
     private Vehicle vehicle;
+    // can define zone also in case exit/entry preference needs to be given while selection
 
     public ParkingSlot(String row, String pillar) {
         this.row = row;
@@ -29,12 +30,9 @@ public abstract class ParkingSlot {
         return vehicle == null;
     }
 
-    public boolean parkVehicle(Vehicle vehicle) {
+    public void parkVehicle(Vehicle vehicle) {
         if(isAvailable()) {
             this.vehicle = vehicle;
-            return true;
-        } else {
-            return false;
         }
     }
 

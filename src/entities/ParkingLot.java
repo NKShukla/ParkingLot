@@ -1,30 +1,33 @@
 package entities;
 
 import entities.parkingSlot.ParkingSlot;
+import entities.paymentMethod.PaymentMethod;
 import entities.vehicle.Vehicle;
 import enums.VehicleType;
-import strategies.paymentStrategy.PaymentStrategy;
+import strategies.rateStrategy.RateStrategy;
 import strategies.slotStrategy.SlotStrategy;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.locks.ReentrantLock;
 
 public class ParkingLot {
 
     private Map<VehicleType, List<ParkingSlot>> slotMap;
     private Map<VehicleType, SlotStrategy> slotStrategyMap;
-    private Map<VehicleType, PaymentStrategy> paymentStrategyMap;
+    private Map<VehicleType, RateStrategy> rateStrategyMap;
 
     public ParkingLot(Map<VehicleType, List<ParkingSlot>> slotMap,
                       Map<VehicleType, SlotStrategy> slotStrategyMap,
-                      Map<VehicleType, PaymentStrategy> paymentStrategyMap) {
+                      Map<VehicleType, RateStrategy> rateStrategyMap) {
         this.slotMap = slotMap;
         this.slotStrategyMap = slotStrategyMap;
-        this.paymentStrategyMap = paymentStrategyMap;
+        this.rateStrategyMap = rateStrategyMap;
     }
+
+    // can have setter to update strategies per vehicle type
 
     private List<ParkingSlot> getAvailableSlots(VehicleType vehicleType) {
         List<ParkingSlot> slots = slotMap.get(vehicleType);
@@ -32,7 +35,6 @@ public class ParkingLot {
     }
 
     public boolean isSlotAvailable(Vehicle vehicle) {
-
         VehicleType vehicleType = vehicle.getType();
         return !getAvailableSlots(vehicleType).isEmpty();
     }
@@ -42,21 +44,25 @@ public class ParkingLot {
         VehicleType vehicleType = vehicle.getType();
         List<ParkingSlot> availableSlots = getAvailableSlots(vehicleType);
         SlotStrategy slotStrategy = slotStrategyMap.get(vehicleType);
-        PaymentStrategy paymentStrategy = paymentStrategyMap.get(vehicleType);
+        RateStrategy rateStrategy = rateStrategyMap.get(vehicleType);
 
-        if(availableSlots.isEmpty() || slotStrategy == null || paymentStrategy == null)
+        if(availableSlots.isEmpty() || slotStrategy == null || rateStrategy == null)
             return null;
 
         ParkingSlot availableSlot = slotStrategy.findSlot(availableSlots);
         availableSlot.parkVehicle(vehicle);
 
         Timestamp entryTime = Timestamp.valueOf(LocalDateTime.now());
-        return new Ticket(availableSlot, entryTime, paymentStrategy);
+        return new Ticket(availableSlot, entryTime, rateStrategy);
     }
 
-    public synchronized Payment payAndFreeSlot(Ticket ticket) {
+    public synchronized Payment payAndFreeSlot(Ticket ticket, PaymentMethod paymentMethod) {
 
-        Payment payment = ticket.pay();
+        if(ticket.isPaid()) {
+            return ticket.getPayment();
+        }
+
+        Payment payment = ticket.pay(paymentMethod);
         if(payment != null) {
             ParkingSlot slot = ticket.getParkingSlot();
             slot.freeSlot();

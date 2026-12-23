@@ -15,3 +15,4 @@ public enum VehicleType {
         return displayValue;
     }
 }
+
